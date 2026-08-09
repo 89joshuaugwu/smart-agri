@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "author": "Smart Agriculture Project",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht1",
+      "top": -80,
+      "left": 150,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "soil_sim",
+      "top": 100,
+      "left": 150,
+      "attrs": { "label": "Soil Moisture (simulated)" }
+    }
+  ],
+  "connections": [
+    [ "esp:D15", "dht1:SDA", "green", [] ],
+    [ "esp:3V3", "dht1:VCC", "red", [] ],
+    [ "esp:GND.1", "dht1:GND", "black", [] ],
+    [ "esp:VP", "soil_sim:SIG", "blue", [] ],
+    [ "esp:3V3", "soil_sim:VCC", "red", [] ],
+    [ "esp:GND.2", "soil_sim:GND", "black", [] ]
+  ],
+  "dependencies": {}
+}
