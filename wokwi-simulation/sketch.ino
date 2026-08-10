@@ -23,7 +23,7 @@ const char* WIFI_SSID = "Wokwi-GUEST";   // Wokwi's free virtual WiFi network
 const char* WIFI_PASSWORD = "";           // No password needed on Wokwi-GUEST
 
 // Replace with your deployed Vercel URL once you deploy the Next.js app
-const char* API_ENDPOINT = "smart-agri-web-monitor.vercel.app";
+cconst char* API_ENDPOINT = "https://smart-agri-web-monitor.vercel.app/api/sensor-data";
 
 // Optional: shared secret so random people can't spam your endpoint
 const char* DEVICE_API_KEY = "farm-esp32-secret-key";

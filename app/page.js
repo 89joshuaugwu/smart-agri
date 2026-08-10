@@ -11,6 +11,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import CropHealthSection from "@/components/CropHealthSection";
 
 export default function Dashboard() {
   const [readings, setReadings] = useState([]);
@@ -151,6 +152,9 @@ export default function Dashboard() {
           <p className="text-sm text-slate-400">No recommendations yet.</p>
         )}
       </section>
+
+      {/* Crop health photo upload + gallery */}
+      <CropHealthSection />
     </main>
   );
 }
