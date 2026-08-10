@@ -1,6 +1,15 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/firebase";
-import { collection, addDoc, query, orderBy, limit, getDocs, serverTimestamp } from "firebase/firestore";
+import {
+  collection,
+  addDoc,
+  query,
+  orderBy,
+  limit,
+  getDocs,
+  serverTimestamp,
+  writeBatch,
+} from "firebase/firestore";
 
 const DEVICE_API_KEY = process.env.DEVICE_API_KEY || "farm-esp32-secret-key";
 
@@ -56,6 +65,22 @@ export async function GET() {
     return NextResponse.json({ readings: readings.reverse() });
   } catch (err) {
     console.error("Error fetching sensor data:", err);
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
+  }
+}
+
+// Wipes all sensor readings — used by the "Clear Demo Data" button on the
+// dashboard to reset before a fresh demo/defense run.
+export async function DELETE() {
+  try {
+    const snapshot = await getDocs(collection(db, "sensorReadings"));
+    const batch = writeBatch(db);
+    snapshot.docs.forEach((docSnap) => batch.delete(docSnap.ref));
+    await batch.commit();
+
+    return NextResponse.json({ success: true, deleted: snapshot.docs.length });
+  } catch (err) {
+    console.error("Error clearing sensor data:", err);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

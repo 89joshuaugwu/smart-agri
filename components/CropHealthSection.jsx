@@ -72,6 +72,16 @@ export default function CropHealthSection() {
     }
   }
 
+  async function handleDeletePhoto(id) {
+    if (!confirm("Delete this photo?")) return;
+    try {
+      await fetch(`/api/crop-photos?id=${id}`, { method: "DELETE" });
+      setPhotos((prev) => prev.filter((p) => p.id !== id));
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
   return (
     <section className="bg-white rounded-xl shadow p-4 space-y-4">
       <h2 className="font-semibold">Crop Health Photos</h2>
@@ -149,7 +159,14 @@ export default function CropHealthSection() {
                   color: "bg-slate-50 text-slate-600",
                 };
               return (
-                <div key={photo.id} className="border rounded-lg overflow-hidden">
+                <div key={photo.id} className="border rounded-lg overflow-hidden relative group">
+                  <button
+                    onClick={() => handleDeletePhoto(photo.id)}
+                    className="absolute top-1 right-1 bg-white/90 text-red-600 text-[10px] rounded px-1.5 py-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                    title="Delete photo"
+                  >
+                    Delete
+                  </button>
                   <img
                     src={photo.imageUrl}
                     alt={photo.cropName || "Crop photo"}

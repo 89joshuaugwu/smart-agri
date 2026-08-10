@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   LineChart,
   Line,
@@ -12,12 +12,29 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import CropHealthSection from "@/components/CropHealthSection";
+import AuthGate from "@/components/AuthGate";
+
+const RANGE_OPTIONS = [
+  { value: "1h", label: "Last 1 hour", ms: 60 * 60 * 1000 },
+  { value: "24h", label: "Last 24 hours", ms: 24 * 60 * 60 * 1000 },
+  { value: "all", label: "All time", ms: null },
+];
 
 export default function Dashboard() {
+  return (
+    <AuthGate>
+      <DashboardContent />
+    </AuthGate>
+  );
+}
+
+function DashboardContent() {
   const [readings, setReadings] = useState([]);
   const [weather, setWeather] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [range, setRange] = useState("24h");
+  const [clearing, setClearing] = useState(false);
 
   async function loadData() {
     try {
@@ -51,9 +68,29 @@ export default function Dashboard() {
     return () => clearInterval(interval);
   }, []);
 
+  async function handleClearDemoData() {
+    if (!confirm("This deletes ALL sensor readings permanently. Continue?")) return;
+    setClearing(true);
+    try {
+      await fetch("/api/sensor-data", { method: "DELETE" });
+      await loadData();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setClearing(false);
+    }
+  }
+
   const latest = readings[readings.length - 1];
 
-  const chartData = readings.map((r) => ({
+  const filteredReadings = useMemo(() => {
+    const opt = RANGE_OPTIONS.find((o) => o.value === range);
+    if (!opt?.ms) return readings;
+    const cutoff = Date.now() - opt.ms;
+    return readings.filter((r) => r.createdAt && new Date(r.createdAt).getTime() >= cutoff);
+  }, [readings, range]);
+
+  const chartData = filteredReadings.map((r) => ({
     time: r.createdAt ? new Date(r.createdAt).toLocaleTimeString() : "",
     "Soil Moisture (%)": r.soilMoisture,
     "Temperature (°C)": r.temperature,
@@ -106,8 +143,30 @@ export default function Dashboard() {
       </section>
 
       {/* Chart */}
-      <section className="bg-white rounded-xl shadow p-4 h-96">
-        <h2 className="font-semibold mb-2">Sensor Trends</h2>
+      <section className="bg-white rounded-xl shadow p-4 h-[26rem]">
+        <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
+          <h2 className="font-semibold">Sensor Trends</h2>
+          <div className="flex items-center gap-2">
+            <select
+              value={range}
+              onChange={(e) => setRange(e.target.value)}
+              className="text-xs border rounded-lg px-2 py-1"
+            >
+              {RANGE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+            <button
+              onClick={handleClearDemoData}
+              disabled={clearing}
+              className="text-xs text-red-600 border border-red-200 rounded-lg px-2 py-1 disabled:opacity-50"
+            >
+              {clearing ? "Clearing..." : "Clear Demo Data"}
+            </button>
+          </div>
+        </div>
         {chartData.length > 0 ? (
           <ResponsiveContainer width="100%" height="90%">
             <LineChart data={chartData}>

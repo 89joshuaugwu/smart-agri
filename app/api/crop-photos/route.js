@@ -8,6 +8,8 @@ import {
   limit,
   getDocs,
   serverTimestamp,
+  doc,
+  deleteDoc,
 } from "firebase/firestore";
 
 // Called from the browser after a successful Cloudinary upload —
@@ -53,6 +55,27 @@ export async function GET() {
     return NextResponse.json({ photos });
   } catch (err) {
     console.error("Error fetching crop photos:", err);
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
+  }
+}
+
+// Deletes a single crop photo by Firestore doc id: DELETE /api/crop-photos?id=xxxx
+// Note: this only removes the Firestore record. The image itself stays on
+// Cloudinary (deleting there requires a signed request with your API secret,
+// which is intentionally not exposed to the browser).
+export async function DELETE(request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json({ error: "id is required" }, { status: 400 });
+    }
+
+    await deleteDoc(doc(db, "cropPhotos", id));
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    console.error("Error deleting crop photo:", err);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }
