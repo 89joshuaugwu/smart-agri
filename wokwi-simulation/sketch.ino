@@ -23,7 +23,7 @@ const char* WIFI_SSID = "Wokwi-GUEST";   // Wokwi's free virtual WiFi network
 const char* WIFI_PASSWORD = "";           // No password needed on Wokwi-GUEST
 
 // Replace with your deployed Vercel URL once you deploy the Next.js app
-cconst char* API_ENDPOINT = "https://smart-agri-web-monitor.vercel.app/api/sensor-data";
+const char* API_ENDPOINT = "https://smart-agri-web-monitor.vercel.app/api/sensor-data";
 
 // Optional: shared secret so random people can't spam your endpoint
 const char* DEVICE_API_KEY = "farm-esp32-secret-key";
@@ -78,10 +78,10 @@ void readAndSendData() {
 
   if (WiFi.status() == WL_CONNECTED) {
     WiFiClientSecure client;
-    client.setInsecure(); // skips cert validation — fine for this project
+    client.setInsecure(); // skip certificate validation - fine for a student project talking to Vercel/Firebase
 
     HTTPClient http;
-    http.begin(client, API_ENDPOINT);
+    http.begin(client, API_ENDPOINT); // MUST pass the secure client, not just the URL, or HTTPS silently fails
     http.addHeader("Content-Type", "application/json");
     http.addHeader("x-api-key", DEVICE_API_KEY);
 
@@ -98,7 +98,7 @@ void readAndSendData() {
       Serial.printf("Data sent! HTTP response: %d\n", responseCode);
       Serial.println(http.getString());
     } else {
-      Serial.printf("Error sending data: %s\n", http.errorToString(responseCode).c_str());
+      Serial.printf("Error sending data: %d (%s)\n", responseCode, http.errorToString(responseCode).c_str());
     }
     http.end();
   } else {
